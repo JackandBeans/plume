@@ -2888,7 +2888,9 @@ namespace plume {
         // state again: restoring the cache from before the clear made the next draw skip rebinding a
         // pipeline or depth-stencil state it believed was still bound, and draw with the clear's (depth
         // writes off, compare always) -- no depth test and no depth written for the rest of the pass.
-        stateCache.reset();
+        // The clear set no stencil reference, winding or depth clip mode, so the cache keeps those three:
+        // forgetting them too could let the next draw skip a depth clip mode the encoder does not have.
+        stateCache.resetAfterClear();
         dirtyGraphicsState.setAll();
     }
 
@@ -2983,8 +2985,9 @@ namespace plume {
 
             activeRenderEncoder->popDebugGroup();
 
-            // As after a color clear: the encoder holds the clear's state now, so nothing cached is bound.
-            stateCache.reset();
+            // As after a color clear: the encoder holds the clear's state now, so nothing cached is bound
+            // but the stencil reference, the winding and the depth clip mode, which the clear left alone.
+            stateCache.resetAfterClear();
             dirtyGraphicsState.setAll();
         }
     }

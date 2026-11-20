@@ -413,6 +413,20 @@ namespace plume {
                 lastScissors.clear();
                 lastPushConstants.clear();
             }
+
+            // For after a partial clear, which binds its own pipeline, depth-stencil state, viewport, scissor,
+            // cull mode, depth bias and buffers on the encoder and leaves the stencil reference, the winding
+            // and the depth clip mode alone: the cache forgets everything but those three, which are still
+            // what the encoder holds.
+            void resetAfterClear() {
+                const uint32_t stencilReference = lastStencilReference;
+                const MTL::Winding winding = lastWinding;
+                const MTL::DepthClipMode depthClipMode = lastDepthClipMode;
+                reset();
+                lastStencilReference = stencilReference;
+                lastWinding = winding;
+                lastDepthClipMode = depthClipMode;
+            }
         } stateCache;
 
         MTL::PrimitiveType currentPrimitiveType = MTL::PrimitiveTypeTriangle;
